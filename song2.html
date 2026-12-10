@@ -392,7 +392,7 @@ playBtn.onclick = () => {
 audio.onpause = () => {
   platte.classList.add('pausiert');
   reflex.classList.add('pausiert');
-  playBtn.textContent = '▶ Abspielen';
+  playBtn.textContent = 'Abspielen';
 };
 stopBtn.onclick = () => {
   clearTimeout(startTimer);
@@ -401,7 +401,7 @@ stopBtn.onclick = () => {
   platte.classList.remove('dreht', 'pausiert');
   reflex.classList.remove('wackelt', 'pausiert');
   tonarm.classList.remove('auf-platte');
-  playBtn.textContent = '▶ Abspielen';
+  playBtn.textContent = 'Abspielen';
 };
 audio.onended = () => stopBtn.click();
 
