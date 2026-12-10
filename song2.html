@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Lieder der Nachkriegszeit (1948)</title>
+<style>
+  /* ---------- Farbschemata ---------- */
+  body[data-seite="trizonesien"] {
+    --bg1: #5a4632; --bg2: #1e140c; --text: #f3e6c8; --akzent: #c9a15b;
+    --holz1: #8b5a2b; --holz2: #5c3a1a; --holzrand: #3d2410; --filz: #2a3b2a;
+    --metall1: #f0d48a; --metall2: #a07c3c; --metall3: #7a5a22;
+    --etikett1: #b3261e; --etikett2: #7a140f; --etikettText: #f6dfa5;
+    --knopf1: #e9cf8f; --knopf2: #b8913f; --knopfRand: #6e4b1c; --knopfText: #2b1a0b;
+    --tafel: rgba(243,230,200,.97); --tafelText: #2b1a0b;
+    --glanzStark: rgba(255,240,210,.17); --glanzSchwach: rgba(255,240,210,.04);
+  }
+  body[data-seite="insulaner"] {
+    --bg1: #3e5163; --bg2: #0d141c; --text: #e3e9ee; --akzent: #9fb3c4;
+    --holz1: #3b4148; --holz2: #1c1f23; --holzrand: #0b0d10; --filz: #5a1f24;
+    --metall1: #f2f5f7; --metall2: #9aa6b0; --metall3: #5c6670;
+    --etikett1: #2c5f9e; --etikett2: #173a66; --etikettText: #e8eef5;
+    --knopf1: #e6ebef; --knopf2: #a9b6c1; --knopfRand: #4a5866; --knopfText: #14202b;
+    --tafel: rgba(228,234,239,.97); --tafelText: #14202b;
+    --glanzStark: rgba(215,230,255,.15); --glanzSchwach: rgba(215,230,255,.035);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: 60px 0 20px;                 /* Platz für Reiter und Info-Button */
+    background: radial-gradient(circle at 50% 30%, var(--bg1), var(--bg2));
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--text);
+    display: flex; flex-direction: column;
+    align-items: center;                  /* horizontal mittig */
+    justify-content: center;              /* vertikal mittig */
+    transition: background .6s;
+  }
+  h1 { margin: 0 0 5px; letter-spacing: 2px; font-size: 2.2rem; text-align: center; padding: 0 20px; }
+  .untertitel { font-style: italic; margin-bottom: 25px; opacity: .85; text-align: center; }
+
+  /* ---------- Reiter (Seitenwahl) ---------- */
+  .reiter { position: fixed; top: 15px; left: 15px; display: flex; gap: 6px; z-index: 10; }
+  .reiter button {
+    background: transparent; color: var(--text); box-shadow: none;
+    border: 1px solid transparent; border-radius: 4px;
+    padding: 6px 12px; font-size: .9rem; opacity: .55;
+  }
+  .reiter button:hover { opacity: .9; }
+  .reiter button.aktiv { opacity: 1; border-color: var(--akzent); }
+
+  .buehne {
+    display: flex; gap: 50px; align-items: center;
+    justify-content: center; flex-wrap: wrap; width: 100%;
+  }
+
+  /* ---------- Grammophon in Draufsicht ---------- */
+  .gehaeuse {
+    position: relative; width: 460px; height: 400px;
+    margin-right: 26px;                   /* gleicht die Kurbel aus */
+    background:
+      repeating-linear-gradient(90deg, rgba(0,0,0,.06) 0 3px, transparent 3px 11px),
+      linear-gradient(135deg, var(--holz1), var(--holz2));
+    border: 4px solid var(--holzrand); border-radius: 10px;
+    box-shadow: inset 0 0 20px rgba(0,0,0,.6), 0 12px 30px #000;
+  }
+  .gehaeuse::after {
+    content: ""; position: absolute; inset: 10px;
+    border: 2px solid var(--akzent); border-radius: 6px; opacity: .5; pointer-events: none;
+  }
+  .teller {
+    position: absolute; left: 22px; top: 32px; width: 336px; height: 336px;
+    border-radius: 50%; background: var(--filz);
+    box-shadow: 0 0 0 3px #888, 0 4px 10px rgba(0,0,0,.7);
+  }
+  .platte {
+    position: absolute; left: 8px; top: 8px; width: 320px; height: 320px;
+    border-radius: 50%;
+    background: repeating-radial-gradient(circle, #111 0 2px, #1d1d1d 2px 4px);
+    box-shadow: 0 0 0 2px #000;
+  }
+
+  /* Feststehender Lichtreflex (dreht sich NICHT mit) */
+  .reflex {
+    position: absolute; left: 8px; top: 8px; width: 320px; height: 320px;
+    border-radius: 50%; pointer-events: none;
+    background: conic-gradient(from 20deg,
+      transparent 0deg,
+      var(--glanzStark) 12deg, var(--glanzSchwach) 24deg, transparent 36deg,
+      transparent 180deg,
+      var(--glanzStark) 192deg, var(--glanzSchwach) 204deg, transparent 216deg);
+    /* nur über den Rillen: Etikett und Rand bleiben frei */
+    -webkit-mask: radial-gradient(circle closest-side, transparent 0 37%, #000 39% 96%, transparent 99%);
+            mask: radial-gradient(circle closest-side, transparent 0 37%, #000 39% 96%, transparent 99%);
+  }
+  /* Leichtes Wackeln wie bei einer nicht ganz planen Schellackplatte */
+  @keyframes reflexWackeln {
+    0%, 100% { transform: rotate(0deg); }
+    50%      { transform: rotate(2.5deg); }
+  }
+  .reflex.wackelt { animation: reflexWackeln 0.77s ease-in-out infinite; }
+
+  .etikett {
+    position: absolute; left: 50%; top: 50%; width: 112px; height: 112px;
+    margin: -56px 0 0 -56px; border-radius: 50%;
+    background: radial-gradient(var(--etikett1), var(--etikett2));
+    color: var(--etikettText); text-align: center; font-size: 9px; line-height: 1.25;
+    display: flex; flex-direction: column; justify-content: center;
+    box-shadow: inset 0 0 0 3px var(--etikettText);
+  }
+  .etikett b { font-size: 10.5px; }
+  .etikett::after {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px;
+    margin: -4.5px; border-radius: 50%; background: radial-gradient(#fff, #888);
+  }
+  .dreht { animation: drehen 0.77s linear infinite; }   /* 78 U/min */
+  .pausiert { animation-play-state: paused; }
+  @keyframes drehen { to { transform: rotate(360deg); } }
+
+  .lager {
+    position: absolute; left: 382px; top: 38px; width: 44px; height: 44px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, var(--metall1), var(--metall3));
+    box-shadow: 0 3px 6px rgba(0,0,0,.7); z-index: 6;
+  }
+  .tonarm {
+    position: absolute; left: 398px; top: 60px; width: 12px; height: 230px;
+    background: linear-gradient(90deg, var(--metall2), var(--metall1), var(--metall2));
+    border-radius: 6px; transform-origin: 50% 0; transform: rotate(-4deg);
+    transition: transform 1.2s ease-in-out; box-shadow: 4px 4px 6px rgba(0,0,0,.5); z-index: 5;
+  }
+  .tonarm::after {
+    content: ""; position: absolute; bottom: -22px; left: -13px; width: 38px; height: 38px;
+    border-radius: 50%; background: radial-gradient(circle at 35% 35%, #eee, #777);
+    box-shadow: 0 0 0 3px var(--metall2);
+  }
+  .tonarm.auf-platte { transform: rotate(var(--winkel, 22deg)); }
+  .ablage { position: absolute; left: 412px; top: 300px; width: 18px; height: 18px; border-radius: 3px; background: var(--holzrand); }
+  .kurbel { position: absolute; right: -26px; top: 230px; width: 26px; height: 12px; background: var(--akzent); border-radius: 0 6px 6px 0; }
+
+  /* ---------- Cover (klickbar) ---------- */
+  .cover-box { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .cover {
+    width: 300px; height: 300px; box-shadow: 0 10px 25px #000; border-radius: 4px;
+    overflow: hidden; cursor: pointer; user-select: none;
+  }
+  .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cover .platzhalter {
+    display: none; width: 100%; height: 100%; box-sizing: border-box;
+    border: 3px dashed var(--akzent); color: var(--akzent);
+    align-items: center; justify-content: center; text-align: center;
+    font-style: italic; padding: 20px;
+  }
+  .cover.fehlt img { display: none; }
+  .cover.fehlt .platzhalter { display: flex; }
+  .bildzaehler { font-size: .85rem; opacity: .6; }
+
+  /* ---------- Bedienung ---------- */
+  .steuerung { margin: 30px 0 10px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; align-items: center; }
+  button, label.knopf {
+    font-family: inherit; font-size: 1rem; padding: 10px 20px; border-radius: 6px; cursor: pointer;
+    background: linear-gradient(var(--knopf1), var(--knopf2)); color: var(--knopfText);
+    border: 2px solid var(--knopfRand); box-shadow: 0 4px 8px #000;
+  }
+  button:active { transform: translateY(2px); }
+  input[type=file] { display: none; }
+
+  /* Datei-Knopf mit Plattensymbol */
+  .datei-knopf { display: inline-flex; align-items: center; gap: 8px; }
+  .platten-symbol { width: 22px; height: 22px; }
+  .ps-platte  { fill: #151515; }
+  .ps-rille   { fill: none; stroke: #3a3a3a; stroke-width: .6; }
+  .ps-etikett { fill: var(--etikett1); }
+  .ps-loch    { fill: var(--metall1); }
+
+  /* Lautstärkeregler im Stil der Zeit */
+  .lautstaerke-regler {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-variant: small-caps; letter-spacing: 2px; font-size: 0.9rem;
+    color: var(--text); opacity: .85;
+  }
+  #lautstaerke {
+    -webkit-appearance: none; appearance: none;
+    width: 110px; height: 6px; border-radius: 3px;
+    background: linear-gradient(var(--holz1), var(--holz2));
+    border: 1px solid var(--holzrand); outline: none;
+  }
+  #lautstaerke::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, var(--metall1), var(--metall2) 60%, var(--metall3));
+    border: 1px solid var(--knopfRand); cursor: pointer;
+  }
+  #lautstaerke::-moz-range-thumb {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, var(--metall1), var(--metall2) 60%, var(--metall3));
+    border: 1px solid var(--knopfRand); cursor: pointer;
+  }
+
+  .fortschritt {
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    width: min(760px, 90vw); margin: 0 auto 30px;
+  }
+  .fortschritt input { flex: 1; accent-color: var(--akzent); cursor: pointer; }
+  .zeit { font-variant-numeric: tabular-nums; min-width: 45px; text-align: center; }
+
+  /* ---------- Info-Button + Infotafel ---------- */
+  .info-knopf {
+    position: fixed; top: 15px; right: 15px; background: transparent; color: var(--text);
+    border: 1px solid var(--akzent); box-shadow: none; padding: 6px 12px; font-size: .9rem; opacity: .6;
+  }
+  .info-knopf:hover { opacity: 1; }
+  .overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6);
+    align-items: center; justify-content: center; z-index: 20;
+  }
+  .overlay.offen { display: flex; }
+  .info {
+    position: relative; max-width: 460px; margin: 20px; background: var(--tafel); color: var(--tafelText);
+    padding: 20px 26px; border-radius: 6px; box-shadow: 0 8px 25px #000;
+    border: 6px double var(--knopfRand); line-height: 1.5; font-size: 1rem;
+  }
+  .info h2 { margin-top: 0; font-size: 1.3rem; border-bottom: 1px solid var(--knopfRand); }
+  .schliessen {
+    position: absolute; top: 6px; right: 8px; background: none; border: none; box-shadow: none;
+    font-size: 1.4rem; padding: 0 6px; color: var(--knopfRand);
+  }
+</style>
+</head>
+<body data-seite="trizonesien">
+
+<nav class="reiter">
+  <button data-ziel="trizonesien">Trizonesien</button>
+  <button data-ziel="insulaner">Insulaner</button>
+</nav>
+<button class="info-knopf" id="infoAuf"> ⓘ </button>
+
+<h1 id="titel"></h1>
+<div class="untertitel" id="untertitel"></div>
+
+<div class="buehne">
+  <div class="gehaeuse">
+    <div class="teller">
+      <div class="platte" id="platte">
+        <div class="etikett" id="etikett"></div>
+      </div>
+      <div class="reflex" id="reflex"></div>
+    </div>
+    <div class="ablage"></div>
+    <div class="tonarm" id="tonarm"></div>
+    <div class="lager"></div>
+    <div class="kurbel"></div>
+  </div>
+
+  <div class="cover-box">
+    <div class="cover" id="cover" title="Klicken für das nächste Bild">
+      <img id="coverBild" alt="Bild zum Lied">
+      <div class="platzhalter" id="platzhalter"></div>
+    </div>
+    <div class="bildzaehler" id="bildzaehler"></div>
+  </div>
+</div>
+
+<div class="steuerung">
+  <button id="play">▶ Abspielen</button>
+  <button id="stop">Stopp</button>
+  <label class="knopf datei-knopf" title="Eigene Audiodatei laden">
+    <svg class="platten-symbol" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="11" class="ps-platte"/>
+      <circle cx="12" cy="12" r="8.5" class="ps-rille"/>
+      <circle cx="12" cy="12" r="6.5" class="ps-rille"/>
+      <circle cx="12" cy="12" r="4" class="ps-etikett"/>
+      <circle cx="12" cy="12" r="0.9" class="ps-loch"/>
+    </svg>
+    <input type="file" id="datei" accept="audio/*">
+  </label>
+  <label class="lautstaerke-regler">
+    <span>Lautstärke</span>
+    <input type="range" id="lautstaerke" min="0" max="1" step="0.05" value="0.8">
+  </label>
+</div>
+
+<div class="fortschritt">
+  <span class="zeit" id="aktuell">0:00</span>
+  <input type="range" id="position" min="0" max="0" step="0.1" value="0">
+  <span class="zeit" id="gesamt">0:00</span>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="info">
+    <button class="schliessen" id="infoZu" title="Schließen">×</button>
+    <div id="infoText"></div>
+  </div>
+</div>
+
+<audio id="audio" preload="auto"></audio>
+
+<script>
+/* ================== Inhalte der beiden Seiten ================== */
+const SEITEN = {
+  trizonesien: {
+    titel: '„Wir sind die Eingeborenen von Trizonesien“',
+    untertitel: 'Karl Berbuer, Kölner Karneval 1948/49',
+    etikett: '<b>TRIZONESIEN</b>Karl Berbuer<br>Karnevalsschlager<br>78 U/min · 1948',
+    audio: 'trizonesien.mp3',
+    bilder: ['cover.png', 'berbuer.png', 'berbuer2.png'],
+    info: `
+      <h2>Zum Hintergrund</h2>
+      <p><b>1948:</b> Deutschland ist in Besatzungszonen geteilt. Die drei Westzonen (amerikanisch, britisch, französisch) heißen spöttisch „Trizonesien“.</p>
+      <p>Karl Berbuer persifliert die Lage: Die Deutschen als „Eingeborene“ unter fremder Verwaltung, ohne eigenen Staat.</p>
+      <p>Bei Sportveranstaltungen wurde das Lied mangels offizieller Hymne teils sogar <i>als Hymne</i> gespielt.</p>`
+  },
+  insulaner: {
+    titel: '„Der Insulaner verliert die Ruhe nicht“',
+    untertitel: 'Günter Neumann vom RIAS-Kabarett „Die Insulaner“, Berlin 1948',
+    etikett: '<b>DER INSULANER</b>Günter Neumann<br>RIAS Berlin<br>78 U/min · 1948',
+    audio: 'insulaner.mp3',
+    bilder: ['neumann.png', 'luftbruecke.png', 'rias.png'],
+    info: `
+      <h2>Zum Hintergrund</h2>
+      <p><b>1948/49:</b> Die Sowjetunion blockiert alle Land- und Wasserwege nach West-Berlin. Die Westmächte versorgen die Stadt fast ein Jahr lang über die <i>Luftbrücke</i>. West-Berlin wird zur „Insel“ mitten in der sowjetischen Zone.</p>
+      <p>Günter Neumann startet beim Sender RIAS das Kabarett „Die Insulaner“. Das Titellied wird zur Hymne des Durchhaltens: Die Berliner bleiben gelassen, mit Witz und Berliner Schnauze.</p>
+      <p>Die Sendung verspottet zugleich die sowjetische Politik und die SED. Sie ist damit auch Teil des beginnenden Kalten Krieges.</p>
+      <p><b>Arbeitsauftrag:</b> Vergleicht mit dem Trizonesien-Lied: Wie wird jeweils die eigene Lage beschrieben, und wie die Besatzungsmächte?</p>`
+  }
+};
+
+/* ================== Elemente ================== */
+const $ = id => document.getElementById(id);
+const audio = $('audio'), platte = $('platte'), tonarm = $('tonarm'), reflex = $('reflex');
+const playBtn = $('play'), stopBtn = $('stop'), position = $('position');
+const overlay = $('overlay'), cover = $('cover'), coverBild = $('coverBild');
+let seite = null, bildIndex = 0, ziehen = false, startTimer = null;
+
+const fmt = s => (!isFinite(s)) ? '0:00'
+  : Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+/* ================== Seite wechseln ================== */
+function seiteLaden(name) {
+  if (!SEITEN[name]) name = 'trizonesien';
+  stopBtn.click();
+  seite = SEITEN[name];
+  document.body.dataset.seite = name;
+  document.title = seite.titel.replace(/[„“]/g, '');
+  $('titel').textContent = seite.titel;
+  $('untertitel').textContent = seite.untertitel;
+  $('etikett').innerHTML = seite.etikett;
+  $('infoText').innerHTML = seite.info;
+  audio.src = seite.audio;
+  position.max = 0; position.value = 0;
+  $('aktuell').textContent = '0:00'; $('gesamt').textContent = '0:00';
+  bildIndex = 0; bildZeigen();
+  document.querySelectorAll('.reiter button')
+    .forEach(b => b.classList.toggle('aktiv', b.dataset.ziel === name));
+  history.replaceState(null, '', '#' + name);
+}
+document.querySelectorAll('.reiter button')
+  .forEach(b => b.onclick = () => seiteLaden(b.dataset.ziel));
+
+/* ================== Bilder durchklicken ================== */
+function bildZeigen() {
+  const datei = seite.bilder[bildIndex];
+  cover.classList.remove('fehlt');
+  $('platzhalter').innerHTML = `Bild fehlt:<br>„${datei}“<br>(in den Ordner legen)`;
+  coverBild.src = datei;
+  $('bildzaehler').textContent = `${bildIndex + 1}/${seite.bilder.length}`;
+}
+coverBild.onerror = () => cover.classList.add('fehlt');
+coverBild.onload  = () => cover.classList.remove('fehlt');
+cover.onclick = () => { bildIndex = (bildIndex + 1) % seite.bilder.length; bildZeigen(); };
+
+/* ================== Wiedergabe ================== */
+function armSetzen(zeit) {
+  const anteil = audio.duration ? zeit / audio.duration : 0;
+  tonarm.style.setProperty('--winkel', (22 + 18 * anteil) + 'deg');
+}
+
+playBtn.onclick = () => {
+  if (audio.paused) {
+    armSetzen(audio.currentTime);
+    tonarm.classList.add('auf-platte');
+    platte.classList.add('dreht');   platte.classList.remove('pausiert');
+    reflex.classList.add('wackelt'); reflex.classList.remove('pausiert');
+    playBtn.textContent = '❚❚ Pause';
+    startTimer = setTimeout(() => audio.play().catch(() => {
+      alert(`Keine Audiodatei gefunden. Bitte „${seite.audio}“ in den Ordner legen oder Datei wählen.`);
+      stopBtn.click();
+    }), 1200);
+  } else {
+    audio.pause();
+  }
+};
+audio.onpause = () => {
+  platte.classList.add('pausiert');
+  reflex.classList.add('pausiert');
+  playBtn.textContent = '▶ Abspielen';
+};
+stopBtn.onclick = () => {
+  clearTimeout(startTimer);
+  audio.pause();
+  if (audio.src) audio.currentTime = 0;
+  platte.classList.remove('dreht', 'pausiert');
+  reflex.classList.remove('wackelt', 'pausiert');
+  tonarm.classList.remove('auf-platte');
+  playBtn.textContent = '▶ Abspielen';
+};
+audio.onended = () => stopBtn.click();
+
+audio.onloadedmetadata = () => {
+  position.max = audio.duration;
+  $('gesamt').textContent = fmt(audio.duration);
+};
+audio.ontimeupdate = () => {
+  if (!ziehen) {
+    position.value = audio.currentTime;
+    $('aktuell').textContent = fmt(audio.currentTime);
+  }
+  if (tonarm.classList.contains('auf-platte')) armSetzen(audio.currentTime);
+};
+position.oninput = () => {
+  ziehen = true;
+  $('aktuell').textContent = fmt(position.value);
+  if (tonarm.classList.contains('auf-platte')) armSetzen(position.value);
+};
+position.onchange = () => { audio.currentTime = position.value; ziehen = false; };
+
+$('lautstaerke').oninput = e => audio.volume = e.target.value;
+$('datei').onchange = e => {
+  const f = e.target.files[0];
+  if (f) { stopBtn.click(); audio.src = URL.createObjectURL(f); }
+  e.target.value = '';
+};
+
+/* ================== Infotafel ================== */
+$('infoAuf').onclick = () => overlay.classList.add('offen');
+$('infoZu').onclick  = () => overlay.classList.remove('offen');
+overlay.onclick = e => { if (e.target === overlay) overlay.classList.remove('offen'); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') overlay.classList.remove('offen'); });
+
+/* ================== Start ================== */
+seiteLaden(location.hash.slice(1));
+</script>
+</body>
+</html>
